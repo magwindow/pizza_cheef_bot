@@ -1,4 +1,6 @@
 import os
+import json
+import string
 from dotenv import load_dotenv
 from aiogram import Bot, types
 from aiogram.dispatcher import Dispatcher
@@ -35,11 +37,11 @@ async def pizza_place_command(message: types.Message):
 
 @dp.message_handler()
 async def echo_send(message: types.Message):
-    if message.text == 'hello':
-        await message.answer('Hello! Where you from?')
-    else:
-        await message.reply(message.text)
-    # await bot.send_message(message.from_user.id, message.text)
+    # Фильтр нецензурных слов
+    if {i.lower().translate(str.maketrans('', '', string.punctuation)) for i in message.text.split(' ')} \
+            .intersection(set(json.load(open('cenz.json')))) != set():
+        await message.reply('Маты запрещены!')
+        await message.delete()
 
 
 if __name__ == '__main__':
