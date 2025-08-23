@@ -1,5 +1,6 @@
 from create_bot import bot
 from keyboards import kb_client
+from data_base import sqlite_db
 from aiogram import types, Dispatcher
 
 
@@ -19,7 +20,12 @@ async def pizza_place_command(message: types.Message):
     await bot.send_message(message.from_user.id, 'г.Москва, ул.Новый Арбат 29')
 
 
+async def pizza_menu_command(message: types.Message):
+    await sqlite_db.sql_read(message)
+
+
 def register_handlers_client(dp: Dispatcher):
     dp.register_message_handler(command_start, commands=['start', 'help'])
     dp.register_message_handler(pizza_open_command, commands=['Режим_работы'])
     dp.register_message_handler(pizza_place_command, commands=['Расположение'])
+    dp.register_message_handler(pizza_menu_command, commands=['Меню'])

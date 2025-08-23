@@ -1,4 +1,6 @@
 from create_bot import bot
+from data_base import sqlite_db
+from keyboards import button_case_admin
 from aiogram import types, Dispatcher
 from aiogram.dispatcher import FSMContext
 from aiogram.dispatcher.filters import Text
@@ -30,7 +32,7 @@ async def save_and_ask_next(message: types.Message, state: FSMContext, key: str,
 async def make_changes_command(message: types.Message):
     global ID
     ID = message.from_user.id
-    await bot.send_message(message.from_user.id, 'Что надо хозяин?')
+    await bot.send_message(message.from_user.id, 'Что надо хозяин?', reply_markup=button_case_admin)
     await message.delete()
 
 
@@ -40,6 +42,17 @@ async def cm_start(message: types.Message):
         return
     await FSMAdmin.photo.set()
     await message.reply('Загрузи фото')
+
+
+# Выход из состояний
+async def cancel_handler(message: types.Message, state: FSMContext):
+    if not is_admin(message):
+        return
+    current_state = await state.get_state()
+    if current_state is None:
+        return
+    await state.finish()
+    await message.reply('Ок')
 
 
 # Ловим первый ответ и пишем в словарь
@@ -72,19 +85,8 @@ async def load_price(message: types.Message, state: FSMContext):
         return
     async with state.proxy() as data:
         data['price'] = float(message.text)
-        await message.reply(str(data))
+    await sqlite_db.sql_add_command(state)
     await state.finish()
-
-
-# Выход из состояний
-async def cancel_handler(message: types.Message, state: FSMContext):
-    if not is_admin(message):
-        return
-    current_state = await state.get_state()
-    if current_state is None:
-        return
-    await state.finish()
-    await message.reply('Ок')
 
 
 # Регистрируем хендлеры
